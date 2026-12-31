@@ -1457,6 +1457,113 @@ kbd {
   .page-head h1 { font-size: calc(24px * var(--fs)); }
 }
 
+
+/* ==========================================================================
+   Asymmetric Overview Layout, GPS Location, Camera Fullscreen & Voice Intercom
+   ========================================================================== */
+@media (min-width: 1101px) {
+  .stats {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .stats > .stat:nth-child(-n+4) { grid-column: span 3; }
+  .stats > .stat:nth-child(n+5) { grid-column: span 6; }
+}
+@media (min-width: 641px) and (max-width: 1100px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* Live Camera Fullscreen (Native + Fallback) */
+#liveBox.is-fullscreen,
+#liveBox:fullscreen,
+#liveBox:-webkit-full-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+  display: flex;
+  flex-direction: column;
+}
+#liveBox.is-fullscreen .job-head,
+#liveBox:fullscreen .job-head,
+#liveBox:-webkit-full-screen .job-head {
+  background: rgba(15, 15, 16, 0.86);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ededed;
+  padding: 12px 20px;
+  flex: none;
+}
+#liveBox.is-fullscreen .vf,
+#liveBox:fullscreen .vf,
+#liveBox:-webkit-full-screen .vf {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+#liveBox.fit-cover .vf canvas { object-fit: cover; }
+#liveBox.is-fullscreen #liveActions,
+#liveBox:fullscreen #liveActions,
+#liveBox:-webkit-full-screen #liveActions {
+  background: rgba(15, 15, 16, 0.86);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 12px 20px;
+  flex: none;
+}
+.wall-tile-fs.is-fullscreen,
+.wall-tile-fs:fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: #000;
+  border-radius: 0;
+  display: flex;
+  flex-direction: column;
+}
+.wall-tile-fs.is-fullscreen .vf,
+.wall-tile-fs:fullscreen .vf {
+  flex: 1;
+  aspect-ratio: auto;
+}
+
+/* Voice Intercom Panel */
+.intercom-card { display: flex; flex-direction: column; gap: 12px; }
+.intercom-top { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.intercom-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.intercom-vol { display: flex; align-items: center; gap: 8px; min-width: 180px; color: var(--muted); }
+.intercom-vol input[type="range"] { width: 120px; min-height: 0; padding: 0; border: 0; background: transparent; accent-color: var(--accent); }
+.intercom-meter-wrap { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: var(--r-sm); background: var(--surface-2); border: 1px solid var(--line); }
+#livePtt.recording, #intercomRecBtn.recording { background: var(--bad); border-color: var(--bad); color: #ffffff; }
+
+/* GPS & Live Location Page */
+.loc-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+.loc-kpis .stat .v { font-size: calc(20px * var(--fs)); }
+.loc-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 16px; align-items: stretch; }
+.loc-map-card, .loc-hist-card { display: flex; flex-direction: column; overflow: hidden; }
+.loc-card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.loc-card-title { font-size: calc(14px * var(--fs)); font-weight: 500; color: var(--text); display: inline-flex; align-items: center; gap: 8px; }
+.loc-map-stage { position: relative; min-height: 420px; flex: 1; background: var(--sidebar-bg, var(--code)); }
+#locMapFrame { width: 100%; height: 100%; min-height: 420px; border: 0; display: block; }
+#locTrailCanvas { width: 100%; height: 100%; min-height: 420px; display: block; }
+.loc-map-empty { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--muted); background: var(--surface); }
+.loc-hist-list { max-height: 420px; overflow-y: auto; }
+.loc-hist-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); font-size: calc(12.5px * var(--fs)); }
+.loc-hist-row:first-child { border-top: 0; }
+.loc-hist-coords { font-family: var(--font-mono); color: var(--text); font-variant-numeric: tabular-nums; }
+.loc-hist-meta { font-size: calc(11.5px * var(--fs)); color: var(--muted); font-variant-numeric: tabular-nums; }
+@media (max-width: 1024px) {
+  .loc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .loc-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .loc-kpis { grid-template-columns: 1fr; }
+}
+
 </style>
 </head>
 <body>
@@ -1537,6 +1644,9 @@ kbd {
   <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
   <symbol id="i-flow" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="5" cy="18" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 6h4a4 4 0 0 1 4 4M7 18h4a4 4 0 0 0 4-4"/></symbol>
   <symbol id="i-record" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/></symbol>
+  <symbol id="i-map-pin" viewBox="0 0 24 24"><path d="M12 21s-6-5.4-6-10a6 6 0 1 1 12 0c0 4.6-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></symbol>
+  <symbol id="i-fullscreen" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-minimize" viewBox="0 0 24 24"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></symbol>
 </svg>
 
 <div id="loginView" class="login hidden">
@@ -1584,6 +1694,7 @@ kbd {
       </div></div>
       <div class="ng" data-group="devices"><div class="nav-group" id="ng-devices">Devices</div><div class="ng-items" role="group" aria-labelledby="ng-devices">
         <a title="IPCam" href="#camera" data-tab="camera" data-camera-nav class="hidden"><svg class="i"><use href="#i-camera"/></svg><span class="nav-label">IPCam</span></a>
+        <a title="Location" href="#location" data-tab="location"><svg class="i"><use href="#i-map-pin"/></svg><span class="nav-label">Location</span></a>
         <a title="All cameras" href="#cameras" data-tab="cameras" data-wall-nav class="hidden"><svg class="i"><use href="#i-eye"/></svg><span class="nav-label">All cameras</span></a>
         <a title="Cluster" href="#cluster" data-tab="cluster"><svg class="i"><use href="#i-cluster"/></svg><span class="nav-label">Cluster</span><span class="count hidden" data-pairdot title="A phone asks to join"></span></a>
         <a title="Desktop & MacroPads" href="#desktop" data-tab="desktop"><svg class="i"><use href="#i-desktop"/></svg><span class="nav-label">Desktop &amp; MacroPads</span></a>
@@ -1768,6 +1879,71 @@ kbd {
       <p class="hint">The newest photos, videos and recordings from every phone. Open a phone's IPCam page for recording, monitoring and its settings.</p>
     </section>
 
+    <section data-view="location" class="hidden">
+      <div class="page-head">
+        <div class="grow">
+          <h1>Location</h1>
+          <div class="sub" id="locSub">GPS and live coordinates from the Homedroid phone</div>
+        </div>
+        <div class="row" style="flex-wrap:wrap">
+          <button class="btn primary" id="locToggleBtn" type="button"><svg class="i"><use href="#i-map-pin"/></svg><span id="locToggleLabel">Start live tracking</span></button>
+          <button class="btn" id="locRefreshBtn" type="button"><svg class="i"><use href="#i-restart"/></svg>Refresh fix</button>
+          <a class="btn" id="locExternalMap" href="#" target="_blank" rel="noopener noreferrer" hidden><svg class="i"><use href="#i-external"/></svg>Open in Maps</a>
+        </div>
+      </div>
+      <div id="locNotice" class="notice hidden" role="status" style="margin-bottom:16px"></div>
+      <div class="loc-kpis">
+        <div class="card stat">
+          <div class="k">Latitude</div>
+          <div class="v mono" id="locLat">—</div>
+          <div class="s" id="locProvider">Provider: —</div>
+        </div>
+        <div class="card stat">
+          <div class="k">Longitude</div>
+          <div class="v mono" id="locLon">—</div>
+          <div class="s" id="locUpdated">Updated: —</div>
+        </div>
+        <div class="card stat">
+          <div class="k">Accuracy</div>
+          <div class="v mono" id="locAcc">—</div>
+          <div class="s" id="locState">Idle</div>
+        </div>
+        <div class="card stat">
+          <div class="k">Speed &amp; altitude</div>
+          <div class="v mono" id="locSpeed">—</div>
+          <div class="s" id="locAlt">Altitude: —</div>
+        </div>
+      </div>
+      <div class="loc-grid">
+        <div class="card loc-map-card">
+          <div class="loc-card-head">
+            <span class="loc-card-title">Live map</span>
+            <div class="seg" role="group" aria-label="Map mode">
+              <button type="button" id="locModeOsm" aria-pressed="true">OpenStreetMap</button>
+              <button type="button" id="locModeTrail" aria-pressed="false">Offline trail</button>
+            </div>
+          </div>
+          <div class="loc-map-stage">
+            <iframe id="locMapFrame" title="Phone live location map" loading="lazy" referrerpolicy="no-referrer"></iframe>
+            <canvas id="locTrailCanvas" class="hidden" width="800" height="440"></canvas>
+            <div class="loc-map-empty" id="locMapEmpty">No GPS fix yet. Start live tracking or click Refresh fix.</div>
+          </div>
+        </div>
+        <div class="card loc-hist-card">
+          <div class="loc-card-head">
+            <span class="loc-card-title">Recent fixes <span class="mono muted" id="locCount">0</span></span>
+            <div class="row">
+              <button class="btn ghost sm" id="locExportBtn" type="button">GeoJSON</button>
+              <button class="btn ghost sm danger" id="locClearBtn" type="button">Clear</button>
+            </div>
+          </div>
+          <div class="loc-hist-list" id="locHistory">
+            <div class="empty">No recorded fixes yet</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section data-view="overview">
       <div class="page-head"><div><h1>Overview</h1><div class="sub" id="ovSub">&nbsp;</div></div><div class="ov-tools" id="ovTools"></div></div>
       <div class="dash-tabs" id="dashTabs" role="tablist" aria-label="Dashboards" hidden></div>
@@ -1884,7 +2060,10 @@ kbd {
       <div class="card live hidden" id="liveBox">
         <div class="job-head">
           <span class="badge live-badge" id="liveBadge">Live</span>
-          <div class="grow ellipsis" id="liveName" style="font-weight:600"></div>
+          <div class="grow ellipsis" id="liveName" style="font-weight:500"></div>
+          <button class="btn ghost sm" id="livePtt" type="button" title="Record and send voice to phone speaker"><svg class="i"><use href="#i-mic"/></svg><span id="livePttLabel">Talk</span></button>
+          <button class="btn ghost sm" id="liveFit" type="button" title="Toggle fit or fill">Fit</button>
+          <button class="btn ghost sm" id="liveFullscreen" type="button" title="Fullscreen (F)"><svg class="i"><use href="#i-fullscreen"/></svg><span>Fullscreen</span></button>
           <button class="btn ghost sm" data-act="liveClose"><svg class="i"><use href="#i-x"/></svg>Close</button>
         </div>
         <div class="vf" id="liveFrame"><div class="vf-wait" id="liveWait">Starting the camera…</div><canvas id="liveImg" role="img" aria-label="Live camera view"></canvas></div>
@@ -1918,7 +2097,30 @@ kbd {
         <div class="row ipcam-actions"><button class="btn primary" id="announceButton" type="submit"><svg class="i"><use href="#i-speaker"/></svg>Announce</button></div>
         <div class="hint">Uses the phone’s text-to-speech voice, media volume and current audio output.</div>
       </form>
-      </div></div><h2>Saved captures</h2>
+      </div></div>
+      <h2>Voice intercom (Play audio on phone)</h2>
+      <div class="card pad intercom-card" id="intercomPanel">
+        <div class="intercom-top">
+          <div class="intercom-controls">
+            <button class="btn primary" id="intercomRecBtn" type="button"><svg class="i"><use href="#i-mic"/></svg><span id="intercomRecLabel">Record &amp; send voice</span></button>
+            <button class="btn" id="intercomFileBtn" type="button"><svg class="i"><use href="#i-upload"/></svg>Send audio file</button>
+            <input type="file" id="intercomFile" accept="audio/*" class="hidden">
+            <button class="btn danger" id="intercomStopBtn" type="button">Stop playback</button>
+          </div>
+          <div class="intercom-vol">
+            <svg class="i" aria-hidden="true"><use href="#i-speaker"/></svg>
+            <input type="range" id="intercomVol" min="0" max="100" value="75" aria-label="Phone speaker volume">
+            <span class="mono" id="intercomVolVal">75%</span>
+          </div>
+        </div>
+        <div class="intercom-meter-wrap" id="intercomMeterWrap" hidden>
+          <span class="badge backoff" id="intercomTimer">00:00</span>
+          <div class="meter grow"><i id="intercomLevel" style="width:0%"></i></div>
+          <span class="hint">Click Stop to send to phone speaker</span>
+        </div>
+        <div class="hint" id="intercomStatus" role="status">Record from your browser microphone or pick an audio file (WAV, MP3, OGG, M4A) to play directly on the Homedroid phone speaker.</div>
+      </div>
+      <h2>Saved captures</h2>
       <div class="card pad ipcam-stack" id="cameraFiles"></div>
       <p class="hint">Latest 100 captures. Saved in the app’s camera folder; download files to keep a copy. Clip duration follows that camera’s saved settings. Continued motion starts a new clip when the maximum length is reached.</p>
     </section>
@@ -3767,14 +3969,14 @@ const skinById = id => SKINS.find(s => s.id === id) || SKINS[0];
 function defaultWidgets() {
   return [
     {id: 'health', type: 'health', size: 'XL'}, {id: 'vitals', type: 'vitals', size: 'XL'},
-    {id: 'reach', type: 'reach', size: 'XL'}, {id: 'services', type: 'services', size: 'XL'},
+    {id: 'reach', type: 'reach', size: 'S'}, {id: 'services', type: 'services', size: 'L'},
   ].map(w => ({title: '', node: null, refresh: 0, cfg: {}, ...w}));
 }
 function defaultPrefs() {
   return {
     v: PREFS_V, updated: 0,
     theme: {mode: 'system', skin: 'homedroid-dark', light: 'homedroid-light', dark: 'homedroid-dark', accent: '', radius: 'rounded', density: 'comfortable', shadow: 'soft', bg: 'none'},
-    font: {ui: 'system', head: 'inherit', mono: 'jetbrains', uiCustom: '', headCustom: '', monoCustom: '', scale: 100, lh: 'normal', hw: 650, tnum: true},
+    font: {ui: 'system', head: 'inherit', mono: 'jetbrains', uiCustom: '', headCustom: '', monoCustom: '', scale: 100, lh: 'normal', hw: 500, tnum: true},
     layout: {shell: 'sidebar', width: 'wide', overview: 'cards', sidebar: 'expanded'},
     oled: {shift: false, idleMin: null, dim: false, lowLum: false, swap: false, keepOn: false},
     units: {clock: '24', temp: 'c', bytes: 'legacy'}, motion: 'system',
@@ -13419,5 +13621,411 @@ function addPasswordToggle(input) {
 }
 ['#password', '#currentPassword', '#newPassword', '#confirmPassword'].forEach(id => addPasswordToggle($(id)));
 </script>
+
+<script>
+(() => {
+  /* ---- 1. GPS & Live Location ---- */
+  let locData = null;
+  let locMode = 'osm';
+
+  function fmtCoord(v) { return typeof v === 'number' && isFinite(v) ? v.toFixed(6) : '—'; }
+  function fmtTime(ms) {
+    if (!ms) return '—';
+    try { return new Date(ms).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit', second: '2-digit'}); }
+    catch { return String(ms); }
+  }
+
+  function drawTrail(history) {
+    const canvas = document.getElementById('locTrailCanvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#0f0f10';
+    ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = 'rgba(237,237,237,0.06)';
+    ctx.lineWidth = 1;
+    for (let x = 40; x < w; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 40; y < h; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    if (!history || !history.length) return;
+
+    const lats = history.map(p => p.lat), lons = history.map(p => p.lon);
+    let minLat = Math.min(...lats), maxLat = Math.max(...lats);
+    let minLon = Math.min(...lons), maxLon = Math.max(...lons);
+    const padLat = Math.max((maxLat - minLat) * 0.2, 0.0005);
+    const padLon = Math.max((maxLon - minLon) * 0.2, 0.0005);
+    minLat -= padLat; maxLat += padLat; minLon -= padLon; maxLon += padLon;
+
+    const px = lon => 48 + ((lon - minLon) / (maxLon - minLon)) * (w - 96);
+    const py = lat => (h - 48) - ((lat - minLat) / (maxLat - minLat)) * (h - 96);
+
+    ctx.strokeStyle = '#2dd4bf';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    history.forEach((p, i) => {
+      const x = px(p.lon), y = py(p.lat);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+
+    const last = history[history.length - 1];
+    const lx = px(last.lon), ly = py(last.lat);
+    ctx.fillStyle = 'rgba(45, 212, 191, 0.22)';
+    ctx.beginPath(); ctx.arc(lx, ly, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#2dd4bf';
+    ctx.beginPath(); ctx.arc(lx, ly, 5, 0, Math.PI * 2); ctx.fill();
+  }
+
+  function updateLocationView(d) {
+    locData = d;
+    const notice = document.getElementById('locNotice');
+    if (notice) {
+      const msg = !d.permissionGranted
+        ? 'Location permission is not granted on the phone yet. Open Android App Info -> Permissions -> Location -> Allow.'
+        : d.error || '';
+      notice.textContent = msg;
+      notice.classList.toggle('hidden', !msg);
+    }
+    const toggleLbl = document.getElementById('locToggleLabel');
+    if (toggleLbl) toggleLbl.textContent = d.tracking ? 'Stop live tracking' : 'Start live tracking';
+
+    const latest = d.latest;
+    const latEl = document.getElementById('locLat');
+    const lonEl = document.getElementById('locLon');
+    const accEl = document.getElementById('locAcc');
+    const spdEl = document.getElementById('locSpeed');
+    const altEl = document.getElementById('locAlt');
+    const provEl = document.getElementById('locProvider');
+    const updEl = document.getElementById('locUpdated');
+    const stateEl = document.getElementById('locState');
+    const extLink = document.getElementById('locExternalMap');
+    const emptyEl = document.getElementById('locMapEmpty');
+    const frame = document.getElementById('locMapFrame');
+    const canvas = document.getElementById('locTrailCanvas');
+
+    if (latest && typeof latest.lat === 'number') {
+      if (latEl) latEl.textContent = fmtCoord(latest.lat);
+      if (lonEl) lonEl.textContent = fmtCoord(latest.lon);
+      if (accEl) accEl.textContent = typeof latest.accuracy === 'number' ? `±${Math.round(latest.accuracy)} m` : '—';
+      if (spdEl) spdEl.textContent = typeof latest.speed === 'number' ? `${(latest.speed * 3.6).toFixed(1)} km/h` : '0.0 km/h';
+      if (altEl) altEl.textContent = typeof latest.altitude === 'number' ? `Altitude: ${Math.round(latest.altitude)} m` : 'Altitude: —';
+      if (provEl) provEl.textContent = `Provider: ${latest.provider || 'gps'}`;
+      if (updEl) updEl.textContent = `Updated: ${fmtTime(latest.time)}`;
+      if (stateEl) stateEl.textContent = d.tracking ? `Live · every ${d.intervalSec || 5}s` : 'Last known fix';
+      if (extLink) {
+        extLink.href = `https://www.openstreetmap.org/?mlat=${latest.lat}&mlon=${latest.lon}#map=16/${latest.lat}/${latest.lon}`;
+        extLink.hidden = false;
+      }
+      if (emptyEl) emptyEl.classList.add('hidden');
+      if (locMode === 'osm' && frame && canvas) {
+        frame.classList.remove('hidden');
+        canvas.classList.add('hidden');
+        const delta = 0.004;
+        const bbox = `${(latest.lon - delta).toFixed(6)},${(latest.lat - delta).toFixed(6)},${(latest.lon + delta).toFixed(6)},${(latest.lat + delta).toFixed(6)}`;
+        const nextSrc = `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${latest.lat.toFixed(6)},${latest.lon.toFixed(6)}`;
+        if (frame.dataset.src !== nextSrc) { frame.dataset.src = nextSrc; frame.src = nextSrc; }
+      } else if (frame && canvas) {
+        frame.classList.add('hidden');
+        canvas.classList.remove('hidden');
+        drawTrail(d.history || [latest]);
+      }
+    } else {
+      if (emptyEl) emptyEl.classList.remove('hidden');
+      if (extLink) extLink.hidden = true;
+      if (stateEl) stateEl.textContent = d.tracking ? 'Waiting for GPS signal…' : 'Idle';
+    }
+
+    const countEl = document.getElementById('locCount');
+    const histEl = document.getElementById('locHistory');
+    const hist = Array.isArray(d.history) ? d.history : [];
+    if (countEl) countEl.textContent = String(hist.length);
+    if (histEl) {
+      if (!hist.length) {
+        histEl.innerHTML = '<div class="empty">No recorded fixes yet</div>';
+      } else {
+        histEl.innerHTML = hist.slice(-40).reverse().map(item =>
+          `<div class="loc-hist-row"><div><div class="loc-hist-coords">${fmtCoord(item.lat)}, ${fmtCoord(item.lon)}</div><div class="loc-hist-meta">${item.provider || 'gps'}${typeof item.accuracy === 'number' ? ' · ±' + Math.round(item.accuracy) + 'm' : ''}</div></div><div class="loc-hist-meta">${fmtTime(item.time)}</div></div>`
+        ).join('');
+      }
+    }
+  }
+
+  async function renderLocation() {
+    if (typeof api !== 'function') return;
+    const d = await api('location');
+    updateLocationView(d);
+  }
+
+  if (typeof registerPage === 'function') {
+    registerPage('location', renderLocation, 3000);
+  }
+
+  document.getElementById('locToggleBtn')?.addEventListener('click', async () => {
+    try {
+      const endpoint = locData?.tracking ? 'location/stop' : 'location/start';
+      const d = await api(endpoint, {method: 'POST', body: {intervalSec: 5}});
+      updateLocationView(d);
+    } catch (e) { if (typeof toast === 'function') toast(e.message || 'Location error', true); }
+  });
+  document.getElementById('locRefreshBtn')?.addEventListener('click', async () => {
+    try {
+      const d = await api('location/refresh', {method: 'POST', body: {}});
+      updateLocationView(d);
+    } catch (e) { if (typeof toast === 'function') toast(e.message || 'Refresh failed', true); }
+  });
+  document.getElementById('locClearBtn')?.addEventListener('click', async () => {
+    try {
+      const d = await api('location/clear', {method: 'POST', body: {}});
+      updateLocationView(d);
+    } catch (e) { if (typeof toast === 'function') toast(e.message || 'Clear failed', true); }
+  });
+  document.getElementById('locExportBtn')?.addEventListener('click', () => {
+    const hist = locData?.history || [];
+    if (!hist.length) return;
+    const geojson = {
+      type: 'FeatureCollection',
+      features: [
+        {
+          type: 'Feature',
+          properties: {source: 'Homedroid'},
+          geometry: {type: 'LineString', coordinates: hist.map(p => [p.lon, p.lat])}
+        },
+        ...hist.map(p => ({
+          type: 'Feature',
+          properties: {time: p.time, accuracy: p.accuracy, provider: p.provider},
+          geometry: {type: 'Point', coordinates: [p.lon, p.lat]}
+        }))
+      ]
+    };
+    const blob = new Blob([JSON.stringify(geojson, null, 2)], {type: 'application/geo+json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `homedroid-location-${Date.now()}.geojson`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  document.getElementById('locModeOsm')?.addEventListener('click', () => {
+    locMode = 'osm';
+    document.getElementById('locModeOsm')?.setAttribute('aria-pressed', 'true');
+    document.getElementById('locModeTrail')?.setAttribute('aria-pressed', 'false');
+    if (locData) updateLocationView(locData);
+  });
+  document.getElementById('locModeTrail')?.addEventListener('click', () => {
+    locMode = 'trail';
+    document.getElementById('locModeOsm')?.setAttribute('aria-pressed', 'false');
+    document.getElementById('locModeTrail')?.setAttribute('aria-pressed', 'true');
+    if (locData) updateLocationView(locData);
+  });
+
+  /* ---- 2. Live Camera Fullscreen (Single + Wall Tiles) ---- */
+  function toggleFullscreen(el, btn) {
+    if (!el) return;
+    const isNative = document.fullscreenElement === el || document.webkitFullscreenElement === el;
+    const isFallback = el.classList.contains('is-fullscreen');
+    if (isNative) {
+      (document.exitFullscreen || document.webkitExitFullscreen)?.call(document);
+      el.classList.remove('is-fullscreen');
+    } else if (isFallback) {
+      el.classList.remove('is-fullscreen');
+    } else {
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (req) {
+        Promise.resolve(req.call(el)).catch(() => el.classList.add('is-fullscreen'));
+      } else {
+        el.classList.add('is-fullscreen');
+      }
+    }
+    syncFsButton(el, btn);
+  }
+  function syncFsButton(el, btn) {
+    if (!btn || !el) return;
+    const active = document.fullscreenElement === el || document.webkitFullscreenElement === el || el.classList.contains('is-fullscreen');
+    const span = btn.querySelector('span');
+    const use = btn.querySelector('use');
+    if (span) span.textContent = active ? 'Exit fullscreen' : 'Fullscreen';
+    if (use) use.setAttribute('href', active ? '#i-minimize' : '#i-fullscreen');
+  }
+  const liveBox = document.getElementById('liveBox');
+  const liveFsBtn = document.getElementById('liveFullscreen');
+  const liveFitBtn = document.getElementById('liveFit');
+  liveFsBtn?.addEventListener('click', () => toggleFullscreen(liveBox, liveFsBtn));
+  liveFitBtn?.addEventListener('click', () => {
+    if (!liveBox) return;
+    const cover = liveBox.classList.toggle('fit-cover');
+    liveFitBtn.textContent = cover ? 'Fill' : 'Fit';
+  });
+  document.addEventListener('fullscreenchange', () => syncFsButton(liveBox, liveFsBtn));
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && liveBox?.classList.contains('is-fullscreen')) {
+      liveBox.classList.remove('is-fullscreen');
+      syncFsButton(liveBox, liveFsBtn);
+    } else if ((e.key === 'f' || e.key === 'F') && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      const tag = (document.activeElement?.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+      if (liveBox && !liveBox.classList.contains('hidden')) toggleFullscreen(liveBox, liveFsBtn);
+    }
+  });
+
+  // Add Fullscreen buttons to All Cameras wall tiles dynamically
+  const wallTiles = document.getElementById('wallTiles');
+  if (wallTiles && typeof MutationObserver !== 'undefined') {
+    new MutationObserver(() => {
+      wallTiles.querySelectorAll('[data-tile]').forEach(tile => {
+        if (tile.dataset.fsWired) return;
+        tile.dataset.fsWired = '1';
+        tile.classList.add('wall-tile-fs');
+        const head = tile.querySelector('.job-head') || tile.firstElementChild;
+        if (!head) return;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn ghost sm icon';
+        btn.title = 'Fullscreen';
+        btn.setAttribute('aria-label', 'Fullscreen');
+        btn.innerHTML = '<svg class="i"><use href="#i-fullscreen"/></svg>';
+        btn.addEventListener('click', () => toggleFullscreen(tile, btn));
+        head.appendChild(btn);
+      });
+    }).observe(wallTiles, {childList: true, subtree: true});
+  }
+
+  /* ---- 3. Voice Intercom (Dashboard -> Homedroid Phone Speaker) ---- */
+  let icRecorder = null;
+  let icStream = null;
+  let icChunks = [];
+  let icTimer = null;
+  let icStart = 0;
+  let icAnalyser = null;
+  let icRaf = 0;
+
+  function setIntercomStatus(msg) {
+    const el = document.getElementById('intercomStatus');
+    if (el) el.textContent = msg;
+  }
+
+  async function sendAudioToPhone(blob, name) {
+    const vol = document.getElementById('intercomVol')?.value || '75';
+    setIntercomStatus(`Sending ${name} (${Math.max(1, Math.round(blob.size / 1024))} KB) to phone speaker…`);
+    const url = `/api/intercom/play?volume=${encodeURIComponent(vol)}&name=${encodeURIComponent(name)}`;
+    const res = await fetch(url, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {'Content-Type': blob.type || 'audio/webm'},
+      body: blob
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    setIntercomStatus(`Playing "${name}" on phone speaker (volume ${data.volumePct ?? vol}%).`);
+    if (typeof toast === 'function') toast(`Playing on phone speaker`);
+  }
+
+  function stopRecorderCleanup() {
+    clearInterval(icTimer); icTimer = null;
+    cancelAnimationFrame(icRaf); icRaf = 0;
+    icStream?.getTracks().forEach(t => t.stop());
+    icStream = null; icAnalyser = null;
+    const wrap = document.getElementById('intercomMeterWrap');
+    if (wrap) wrap.hidden = true;
+    document.getElementById('intercomRecBtn')?.classList.remove('recording');
+    document.getElementById('livePtt')?.classList.remove('recording');
+    const lbl = document.getElementById('intercomRecLabel');
+    if (lbl) lbl.textContent = 'Record & send voice';
+    const pttLbl = document.getElementById('livePttLabel');
+    if (pttLbl) pttLbl.textContent = 'Talk';
+  }
+
+  async function toggleVoiceRecord() {
+    if (icRecorder && icRecorder.state === 'recording') {
+      icRecorder.stop();
+      return;
+    }
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      setIntercomStatus('Browser microphone recording requires HTTPS or localhost. Use "Send audio file" instead.');
+      return;
+    }
+    try {
+      icStream = await navigator.mediaDevices.getUserMedia({audio: true});
+      const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus', 'audio/mp4']
+        .find(t => MediaRecorder.isTypeSupported(t)) || '';
+      icChunks = [];
+      icRecorder = mime ? new MediaRecorder(icStream, {mimeType: mime}) : new MediaRecorder(icStream);
+      icRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) icChunks.push(e.data); };
+      icRecorder.onstop = async () => {
+        const type = icRecorder?.mimeType || 'audio/webm';
+        const blob = new Blob(icChunks, {type});
+        stopRecorderCleanup();
+        if (blob.size < 256) { setIntercomStatus('Recording too short.'); return; }
+        try { await sendAudioToPhone(blob, 'Voice intercom'); }
+        catch (err) { setIntercomStatus(`Failed to play on phone: ${err.message}`); }
+      };
+      icRecorder.start(200);
+      icStart = Date.now();
+      document.getElementById('intercomRecBtn')?.classList.add('recording');
+      document.getElementById('livePtt')?.classList.add('recording');
+      const lbl = document.getElementById('intercomRecLabel');
+      if (lbl) lbl.textContent = 'Stop & send';
+      const pttLbl = document.getElementById('livePttLabel');
+      if (pttLbl) pttLbl.textContent = 'Send…';
+      const wrap = document.getElementById('intercomMeterWrap');
+      if (wrap) wrap.hidden = false;
+      icTimer = setInterval(() => {
+        const s = Math.floor((Date.now() - icStart) / 1000);
+        const mm = String(Math.floor(s / 60)).padStart(2, '0');
+        const ss = String(s % 60).padStart(2, '0');
+        const tEl = document.getElementById('intercomTimer');
+        if (tEl) tEl.textContent = `${mm}:${ss}`;
+      }, 250);
+      try {
+        const actx = new (window.AudioContext || window.webkitAudioContext)();
+        const src = actx.createMediaStreamSource(icStream);
+        icAnalyser = actx.createAnalyser();
+        icAnalyser.fftSize = 256;
+        src.connect(icAnalyser);
+        const buf = new Uint8Array(icAnalyser.frequencyBinCount);
+        const tick = () => {
+          if (!icAnalyser) return;
+          icAnalyser.getByteTimeDomainData(buf);
+          let peak = 0;
+          for (let i = 0; i < buf.length; i++) peak = Math.max(peak, Math.abs(buf[i] - 128));
+          const lvl = document.getElementById('intercomLevel');
+          if (lvl) lvl.style.width = `${Math.min(100, Math.round((peak / 96) * 100))}%`;
+          icRaf = requestAnimationFrame(tick);
+        };
+        tick();
+      } catch (_) {}
+      setIntercomStatus('Recording from your microphone… click Stop & send to play on the phone.');
+    } catch (e) {
+      stopRecorderCleanup();
+      setIntercomStatus(`Microphone unavailable: ${e.message}`);
+    }
+  }
+
+  document.getElementById('intercomRecBtn')?.addEventListener('click', toggleVoiceRecord);
+  document.getElementById('livePtt')?.addEventListener('click', toggleVoiceRecord);
+  document.getElementById('intercomFileBtn')?.addEventListener('click', () => document.getElementById('intercomFile')?.click());
+  document.getElementById('intercomFile')?.addEventListener('change', async e => {
+    const f = e.target.files?.[0];
+    e.target.value = '';
+    if (!f) return;
+    try { await sendAudioToPhone(f, f.name); }
+    catch (err) { setIntercomStatus(`Failed to play file: ${err.message}`); }
+  });
+  document.getElementById('intercomStopBtn')?.addEventListener('click', async () => {
+    try {
+      await api('intercom/stop', {method: 'POST', body: {}});
+      setIntercomStatus('Stopped audio playback on phone.');
+    } catch (err) { setIntercomStatus(`Stop failed: ${err.message}`); }
+  });
+  const volInput = document.getElementById('intercomVol');
+  const volVal = document.getElementById('intercomVolVal');
+  volInput?.addEventListener('input', () => { if (volVal) volVal.textContent = `${volInput.value}%`; });
+  volInput?.addEventListener('change', async () => {
+    try {
+      const d = await api('intercom/volume', {method: 'POST', body: {volumePct: Number(volInput.value)}});
+      if (volVal && typeof d.volumePct === 'number') volVal.textContent = `${d.volumePct}%`;
+    } catch (_) {}
+  });
+})();
+</script>
+
 </body>
 </html>

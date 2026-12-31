@@ -49,6 +49,8 @@ class Dashboard(private val ctx: Context) {
     private val portForwards = PortForwards(ctx, { apps.catalog.flatMap { listOfNotNull(it.port, it.gate?.internalPort) }.toSet() + cfg.sshPort + cfg.dashboardPort + cfg.webPort }, { firewall.rules })
     private val uiPrefs = UiPrefs(java.io.File(paths.root, "ui-prefs.json"))
     private val directShare = DirectShare(lanNetworks = ::shareNetworks)
+    private val location = LocationTracker(ctx)
+    private val intercom = Intercom(ctx)
 
     fun start() {
         http.start()
@@ -156,6 +158,8 @@ class Dashboard(private val ctx: Context) {
         ai.stop()
         solver.stop()
         network.stop()
+        location.stop()
+        intercom.stop()
         databases.close()
         domains.stop()
         cluster.stop()
@@ -319,6 +323,8 @@ class Dashboard(private val ctx: Context) {
                 Response.json(JSONObject().put("ok", true), headers = mapOf("Set-Cookie" to "$COOKIE=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict"))
             }
             seg.firstOrNull() == "camera" -> cameraRoute(r, seg.drop(1))
+            seg.firstOrNull() == "location" -> location.handle(r, seg.drop(1))
+            seg.firstOrNull() == "intercom" -> intercom.handle(r, seg.drop(1))
             seg.firstOrNull() == "ai" && seg.getOrNull(1) in setOf("routines", "briefs", "speak") -> routines.handle(r, seg.drop(1))
             seg.firstOrNull() == "ai" -> ai.handle(r, seg.drop(1))
             seg.firstOrNull() == "wol" -> wol.handle(r, seg.drop(1))

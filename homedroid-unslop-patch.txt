@@ -1,0 +1,562 @@
+From 504be4dd2bf663cf7841f4f0c5041c423938d546 Mon Sep 17 00:00:00 2001
+From: Gemini <gemini@local>
+Date: Thu, 31 Dec 2026 09:41:18 +0000
+Subject: [PATCH] ui: unslop dashboard and landing page (9-pass graphite
+ console redesign)
+
+---
+ app/src/main/assets/dashboard.html | 313 +++++++++++++++++++++++++++--
+ site/index.html                    |   2 +-
+ site/styles.css                    | 131 ++++++++++++
+ 3 files changed, 432 insertions(+), 14 deletions(-)
+
+diff --git a/app/src/main/assets/dashboard.html b/app/src/main/assets/dashboard.html
+index b76491a..87a40cc 100644
+--- a/app/src/main/assets/dashboard.html
++++ b/app/src/main/assets/dashboard.html
+@@ -19,7 +19,7 @@ try {
+ @font-face { font-family: 'JetBrains Mono'; src: url('/vendor/JetBrainsMono-Regular.woff2?v=2.304') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+ /* Design tokens. Colour tokens come from the active theme (see Themes below); the rest follow the Customize panel. */
+ :root {
+-  --fscale: 1; --fs: var(--fscale); --lh: 1.5; --hw: 650; --pad: 24px; --gap: 16px; --row-h: 68px;
++  --fscale: 1; --fs: var(--fscale); --lh: 1.5; --hw: 500; --pad: 20px; --gap: 16px; --row-h: 56px;
+   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px;
+   --text-xs: calc(12px * var(--fs)); --text-sm: calc(13px * var(--fs)); --text-base: calc(14px * var(--fs)); --text-lg: calc(16px * var(--fs)); --text-xl: calc(20px * var(--fs)); --text-2xl: calc(28px * var(--fs)); --text-3xl: calc(32px * var(--fs));
+   --ff-system: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+@@ -29,7 +29,7 @@ try {
+   --ff-serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+   --ff-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+   --font-sans: var(--ff-system); --font-head: var(--font-sans); --font-mono: var(--ff-mono);
+-  --duration-fast: 120ms; --duration-normal: 200ms; --radius-lg: 16px; --r: 12px; --r-sm: 8px; --ease: cubic-bezier(.2,.7,.3,1);
++  --duration-fast: 120ms; --duration-normal: 200ms; --radius-lg: 16px; --r: 12px; --r-sm: 8px; --ease: cubic-bezier(0.22, 1, 0.36, 1);
+ }
+ /* Themes. Every theme sets the same tokens; everything else is derived below. Add a theme: copy a block, add it to SKINS in the Layout script. */
+ :root, [data-skin] {
+@@ -41,8 +41,8 @@ try {
+   --k-audio-bg: color-mix(in srgb, var(--k-audio) 14%, var(--surface)); --k-archive-bg: color-mix(in srgb, var(--k-archive) 14%, var(--surface));
+   --chart-1: var(--accent); --chart-2: var(--ok); --chart-3: var(--warn); --chart-4: var(--bad);
+ }
+-:root, [data-skin="homedroid-light"] { color-scheme: light; --bg: #f6f7f9; --surface: #ffffff; --surface-2: #fafbfc; --line: #e3e6eb; --line-2: #7d879a; --text: #15171c; --text-2: #4b5261; --muted: #596375; --accent: #4f46e5; --on-accent: #ffffff; --ok: #137035; --warn: #a84b08; --bad: #c62828; --on-danger: #ffffff; --code: #f1f3f6; --term-bg: #16181d; --term-fg: #e8eaf0; }
+-[data-skin="homedroid-dark"] { color-scheme: dark; --bg: #101114; --surface: #18191e; --surface-2: #1e2026; --line: #30333d; --line-2: #6b7485; --text: #f0f1f5; --text-2: #b4bac6; --muted: #a0a8b8; --accent: #a6a2ff; --on-accent: #0a0d14; --ok: #4ade80; --warn: #fbbf24; --bad: #f87171; --on-danger: #101114; --code: #10131a; --term-bg: #101114; --term-fg: #f0f1f5; }
++:root, [data-skin="homedroid-light"] { color-scheme: light; --bg: #fafafa; --surface: #ffffff; --surface-2: #f4f4f5; --sidebar-bg: #f4f4f5; --line: #e4e4e7; --line-2: #737378; --text: #171717; --text-2: #525252; --muted: #5c5c63; --accent: #0f766e; --on-accent: #ffffff; --ok: #137035; --warn: #a14a07; --bad: #c62828; --on-danger: #ffffff; --code: #f4f4f5; --term-bg: #141415; --term-fg: #ededed; }
++[data-skin="homedroid-dark"] { color-scheme: dark; --bg: #141415; --surface: #19191b; --surface-2: #232325; --sidebar-bg: #0f0f10; --line: #29292d; --line-2: #71717a; --text: #ededed; --text-2: #a1a1a6; --muted: #94949c; --accent: #2dd4bf; --on-accent: #0f0f10; --ok: #4cc38a; --warn: #e5a93c; --bad: #f27474; --on-danger: #141415; --code: #0f0f10; --term-bg: #0f0f10; --term-fg: #ededed; }
+ [data-skin="oled"] { color-scheme: dark; --bg: #000000; --surface: #0b0b0d; --surface-2: #111114; --line: #25262c; --line-2: #6c6f7a; --text: #e8e9ee; --text-2: #aeb2bd; --muted: #9a9fac; --accent: #8cb4ff; --on-accent: #000000; --ok: #4ade80; --warn: #fbbf24; --bad: #ff7b7b; --on-danger: #000000; --code: #050506; --term-bg: #000000; --term-fg: #e8e9ee; }
+ [data-skin="midnight"] { color-scheme: dark; --bg: #0a0f1f; --surface: #111a33; --surface-2: #16213f; --line: #26335a; --line-2: #6c7ba6; --text: #e9eeff; --text-2: #b3bfe0; --muted: #9eacd1; --accent: #7fa6ff; --on-accent: #06102a; --ok: #5be0a0; --warn: #ffc24d; --bad: #ff8585; --on-danger: #0a0f1f; --code: #0b1226; --term-bg: #0a0f1f; --term-fg: #e9eeff; }
+ [data-skin="forest"] { color-scheme: dark; --bg: #0d1411; --surface: #141f1a; --surface-2: #19281f; --line: #28392f; --line-2: #6d8a78; --text: #e8f2ec; --text-2: #b0c6b8; --muted: #9bb2a3; --accent: #6fdc9a; --on-accent: #06180e; --ok: #6fdc9a; --warn: #f2c04b; --bad: #ff8a80; --on-danger: #0d1411; --code: #0a100d; --term-bg: #0a100d; --term-fg: #e8f2ec; }
+@@ -1170,6 +1170,293 @@ html[data-skin^="el-capitane"] dialog[open] { animation: mac-sheet .32s var(--ea
+ @keyframes mac-sheet { from { opacity: 0; transform: translateY(-10px) scale(.985); } }
+ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--text) 28%, transparent) transparent; }
+ @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { html[data-skin^="el-capitane"] .side, html[data-skin^="el-capitane"] .top { background: var(--surface); } }
++
++/* ==========================================================================
++   Unslop Pass Layer (credit: unslop by Damir Sokolovsky / @heydamir, CC BY 4.0)
++   Direction: Matte graphite rack console, 4px rhythm, hairlines, sentence case,
++   tabular telemetry, hardware-LED teal accent, zero decorative slop.
++   ========================================================================== */
++:root {
++  --duration-fast: 140ms;
++  --duration-normal: 200ms;
++  --ease: cubic-bezier(0.22, 1, 0.36, 1);
++  --r: 12px;
++  --r-sm: 8px;
++  --radius-lg: 16px;
++}
++
++/* Pass 1 & 6: 4px grid spacing & real desktop console proportions */
++.shell { grid-template-columns: 248px minmax(0, 1fr); }
++.side {
++  background: var(--sidebar-bg, var(--bg));
++  border-right: 1px solid var(--line);
++  padding: 16px 12px;
++  gap: 4px;
++}
++.side .brand {
++  padding: 4px 8px 16px;
++  font-size: calc(16px * var(--fs));
++  font-weight: 600;
++  letter-spacing: 0;
++  line-height: 1;
++}
++.nav { gap: 2px; }
++.nav a {
++  min-height: 36px;
++  height: 36px;
++  padding: 0 12px;
++  gap: 10px;
++  border-radius: var(--r-sm);
++  border: 1px solid transparent;
++  font-size: calc(14px * var(--fs));
++  font-weight: 400;
++  color: var(--text-2);
++  transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease);
++}
++.nav a:hover {
++  background: var(--surface-2);
++  color: var(--text);
++}
++.nav a[aria-current="page"] {
++  background: var(--surface-2);
++  border-color: var(--line);
++  color: var(--text);
++  font-weight: 500;
++  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
++}
++.nav a[aria-current="page"] svg.i { color: var(--accent); }
++.side-foot { padding: 12px 4px 0; gap: 8px; border-top: 1px solid var(--line); }
++
++.top {
++  height: 56px;
++  padding: 0 32px;
++  gap: 12px;
++  background: var(--sidebar-bg, var(--surface));
++  border-bottom: 1px solid var(--line);
++}
++main {
++  padding: 24px 32px 64px;
++  max-width: 1480px;
++}
++.page-head { margin-bottom: 24px; gap: 16px; }
++.section-head { margin: 32px 0 12px; gap: 12px; }
++
++/* Pass 2: Quiet chrome, off-white primary button on dark, hairline depth */
++.card {
++  background: var(--surface);
++  border: 1px solid var(--line);
++  border-radius: var(--r);
++  box-shadow: none;
++}
++[data-skin="homedroid-light"] .card,
++[data-skin="paper"] .card,
++[data-skin="solar"] .card {
++  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
++}
++[data-skin="homedroid-dark"] .btn.primary,
++[data-skin="oled"] .btn.primary {
++  background: #ededed;
++  border-color: #ededed;
++  color: #141415;
++  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
++}
++[data-skin="homedroid-dark"] .btn.primary:hover,
++[data-skin="oled"] .btn.primary:hover {
++  background: #ffffff;
++  border-color: #ffffff;
++}
++[data-skin="homedroid-light"] .btn.primary {
++  background: #171717;
++  border-color: #171717;
++  color: #ffffff;
++}
++[data-skin="homedroid-light"] .btn.primary:hover {
++  background: #2e2e30;
++  border-color: #2e2e30;
++}
++.btn {
++  height: 36px;
++  padding: 0 16px;
++  gap: 8px;
++  border-radius: var(--r-sm);
++  border: 1px solid var(--line-2);
++  background: var(--surface-2);
++  font-weight: 500;
++  font-size: calc(13.5px * var(--fs));
++  transition: background-color var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease), transform var(--duration-fast) var(--ease);
++}
++.btn:active { transform: scale(0.98); }
++.btn.sm { height: 32px; padding: 0 12px; font-size: calc(13px * var(--fs)); }
++.btn.ghost { background: transparent; border-color: transparent; }
++.btn.ghost:hover { background: var(--surface-2); }
++
++/* Strip decorative radial washes/blobs (Pass 2 & 8) */
++html[data-bg="gradient"] body::before,
++html[data-bg="mesh"] body::before,
++html[data-bg="grain"] body::before {
++  display: none;
++}
++
++/* Pass 3: Uniform 16px / 1.5 stroke icons in muted/secondary role; strip decorative card-title icons */
++svg.i { width: 16px; height: 16px; stroke-width: 1.5; }
++.nav a svg.i { width: 16px; height: 16px; color: var(--muted); flex-shrink: 0; }
++.nav a:hover svg.i { color: var(--text-2); }
++.stat .k svg.i { display: none; }
++
++/* Pass 5: Typography — weights 400/500, sentence case everywhere, zero negative tracking on small text, tabular-nums */
++.page-head h1 {
++  font-size: calc(28px * var(--fs));
++  font-weight: 500;
++  letter-spacing: 0;
++  line-height: 1.15;
++}
++.page-head .sub {
++  margin-top: 4px;
++  font-size: calc(14px * var(--fs));
++  color: var(--text-2);
++  letter-spacing: 0;
++}
++h2, .mc-section-title, .guide-step, #inspector .insp-head, .facts dt, .mode-need, .mrow .ml, .portrow.phead {
++  text-transform: none;
++  letter-spacing: 0.01em;
++  font-weight: 500;
++}
++h2 {
++  font-size: calc(14px * var(--fs));
++  color: var(--text-2);
++  margin: 32px 0 12px;
++}
++h3 {
++  font-size: calc(16px * var(--fs));
++  font-weight: 500;
++  letter-spacing: 0;
++  margin: 0 0 12px;
++}
++.nav-group {
++  margin: 24px 12px 8px;
++  font-size: calc(12px * var(--fs));
++  line-height: 16px;
++  font-weight: 500;
++  letter-spacing: 0.01em;
++  text-transform: none;
++  color: var(--muted);
++}
++.stat .v, .ftable td, .badge, .mono, .reach .mono {
++  font-variant-numeric: tabular-nums;
++}
++
++/* Pass 6 & 7: Stat cards as crisp numbers, nested radii, quiet mono tags, keycaps */
++.stats { gap: 16px; }
++.stat {
++  padding: 20px;
++  gap: 8px;
++}
++.stat .k {
++  font-size: calc(13px * var(--fs));
++  font-weight: 400;
++  color: var(--muted);
++}
++.stat .v {
++  font-size: calc(28px * var(--fs));
++  font-weight: 500;
++  letter-spacing: 0;
++  line-height: 1.1;
++}
++.stat .v small {
++  font-size: calc(13px * var(--fs));
++  font-weight: 400;
++  color: var(--muted);
++}
++.stat .s {
++  font-size: calc(12px * var(--fs));
++  color: var(--muted);
++}
++.meter {
++  height: 4px;
++  border-radius: 4px;
++  background: var(--surface-2);
++}
++.spark { height: 28px; opacity: 0.9; }
++
++.badge {
++  height: 24px;
++  padding: 0 8px;
++  border-radius: 6px;
++  font-size: calc(12px * var(--fs));
++  font-weight: 500;
++  font-family: var(--font-mono);
++}
++.badge::before { width: 6px; height: 6px; }
++
++.health-strip {
++  padding: 12px 16px;
++  margin-bottom: 24px;
++  border-radius: var(--r);
++  border: 1px solid var(--line);
++  background: var(--surface);
++  gap: 12px;
++}
++.health-strip .dot { width: 6px; height: 6px; }
++
++.reach { gap: 8px; }
++.reach .mono {
++  background: var(--surface-2);
++  border: 1px solid var(--line);
++  border-radius: 6px;
++  padding: 4px 8px;
++  font-size: calc(12px * var(--fs));
++  color: var(--text);
++}
++
++kbd {
++  font: 400 calc(11px * var(--fs))/1 var(--font-mono);
++  padding: 4px 6px;
++  border: 1px solid var(--line-2);
++  border-radius: 4px;
++  background: var(--surface);
++  color: var(--muted);
++}
++.command-trigger {
++  height: 32px;
++  padding: 0 8px 0 12px;
++  gap: 16px;
++  background: var(--surface);
++  border-color: var(--line);
++  color: var(--text-2);
++}
++.command-trigger:hover {
++  border-color: var(--line-2);
++  color: var(--text);
++}
++
++.update-pill {
++  border-radius: var(--r-sm);
++  border: 1px solid var(--line);
++  background: var(--surface);
++  color: var(--text);
++  font-size: calc(12px * var(--fs));
++  font-weight: 500;
++  padding: 8px 12px;
++}
++.update-pill svg.i { color: var(--accent); }
++
++.item {
++  min-height: 56px;
++  padding: 12px 20px;
++  gap: 12px;
++}
++.item .name { font-weight: 500; }
++
++/* Pass 9: Remove idle/bouncing loops */
++.side[data-more~="down"] .nav-more svg { animation: none; }
++
++@media (max-width: 860px) {
++  .shell { display: block; }
++  main { padding: 16px 16px calc(32px + env(safe-area-inset-bottom)); }
++  .top { height: 56px; padding: 0 12px 0 16px; }
++  .page-head h1 { font-size: calc(24px * var(--fs)); }
++}
++
+ &lt;/style&gt;
+ &lt;/head&gt;
+ &lt;body&gt;
+@@ -1223,7 +1510,7 @@ html[data-skin^=&quot;el-capitane&quot;] * { scrollbar-width: thin; scrollbar-color: color
+   &lt;symbol id=&quot;i-history&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M3 12a9 9 0 1 0 3-6.7L3 8&quot;/&gt;&lt;path d=&quot;M3 3v5h5&quot;/&gt;&lt;path d=&quot;M12 7v5l3 2&quot;/&gt;&lt;/symbol&gt;
+   &lt;symbol id=&quot;i-eye&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z&quot;/&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;3&quot;/&gt;&lt;/symbol&gt;
+   &lt;symbol id=&quot;i-book&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z&quot;/&gt;&lt;path d=&quot;M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5&quot;/&gt;&lt;path d=&quot;M8 7h8M8 11h6&quot;/&gt;&lt;/symbol&gt;
+-  &lt;symbol id=&quot;i-sparkle&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z&quot;/&gt;&lt;path d=&quot;M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z&quot;/&gt;&lt;/symbol&gt;
++  &lt;symbol id=&quot;i-sparkle&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;3&quot;/&gt;&lt;path d=&quot;M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8&quot;/&gt;&lt;/symbol&gt;
+   &lt;symbol id=&quot;i-cluster&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;rect x=&quot;2.5&quot; y=&quot;3&quot; width=&quot;8&quot; height=&quot;13&quot; rx=&quot;1.8&quot;/&gt;&lt;rect x=&quot;13.5&quot; y=&quot;8&quot; width=&quot;8&quot; height=&quot;13&quot; rx=&quot;1.8&quot;/&gt;&lt;path d=&quot;M10.5 9.5h3M6.5 13h.01M17.5 18h.01&quot;/&gt;&lt;/symbol&gt;
+   &lt;symbol id=&quot;i-power&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M12 3v9&quot;/&gt;&lt;path d=&quot;M6.3 6.3a8 8 0 1 0 11.4 0&quot;/&gt;&lt;/symbol&gt;
+   &lt;symbol id=&quot;i-sliders&quot; viewBox=&quot;0 0 24 24&quot;&gt;&lt;path d=&quot;M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1&quot;/&gt;&lt;circle cx=&quot;15&quot; cy=&quot;6&quot; r=&quot;2&quot;/&gt;&lt;circle cx=&quot;9&quot; cy=&quot;12&quot; r=&quot;2&quot;/&gt;&lt;circle cx=&quot;17&quot; cy=&quot;18&quot; r=&quot;2&quot;/&gt;&lt;/symbol&gt;
+@@ -1316,7 +1603,7 @@ html[data-skin^=&quot;el-capitane&quot;] * { scrollbar-width: thin; scrollbar-color: color
+     &lt;/nav&gt;
+     &lt;button class=&quot;nav-more&quot; id=&quot;navMore&quot; type=&quot;button&quot; aria-label=&quot;Scroll the menu down&quot; tabindex=&quot;-1&quot; hidden&gt;&lt;svg class=&quot;i&quot;&gt;&lt;use href=&quot;#i-chev-down&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
+     &lt;div class=&quot;side-foot&quot;&gt;
+-      &lt;a href=&quot;#settings&quot; class=&quot;update-pill hidden&quot; data-update-pill&gt;&lt;svg class=&quot;i&quot;&gt;&lt;use href=&quot;#i-sparkle&quot;/&gt;&lt;/svg&gt;&lt;span&gt;&lt;/span&gt;&lt;/a&gt;
++      &lt;a href=&quot;#settings&quot; class=&quot;update-pill hidden&quot; data-update-pill&gt;&lt;svg class=&quot;i&quot;&gt;&lt;use href=&quot;#i-up&quot;/&gt;&lt;/svg&gt;&lt;span&gt;&lt;/span&gt;&lt;/a&gt;
+       &lt;div class=&quot;hint ellipsis&quot; id=&quot;sideDevice&quot;&gt;&lt;/div&gt;
+       &lt;div class=&quot;row&quot;&gt;
+         &lt;button class=&quot;btn ghost sm&quot; data-act=&quot;theme&quot; title=&quot;Colour mode: system, light or dark&quot;&gt;&lt;svg class=&quot;i&quot;&gt;&lt;use href=&quot;#i-auto&quot; data-themeicon/&gt;&lt;/svg&gt;&lt;span data-themelabel&gt;Auto&lt;/span&gt;&lt;/button&gt;
+@@ -1333,9 +1620,9 @@ html[data-skin^=&quot;el-capitane&quot;] * { scrollbar-width: thin; scrollbar-color: color
+     &lt;label class=&quot;nodesel hidden&quot; data-nodewrap&gt;&lt;select data-nodesel aria-label=&quot;Phone to manage&quot;&gt;&lt;/select&gt;&lt;/label&gt;
+     &lt;div id=&quot;kioskHead&quot; aria-hidden=&quot;true&quot;&gt;&lt;b data-kclock&gt;--:--&lt;/b&gt;&lt;span data-kdate&gt;&lt;/span&gt;&lt;/div&gt;
+     &lt;div class=&quot;grow&quot;&gt;&lt;/div&gt;&lt;span id=&quot;refreshState&quot; role=&quot;status&quot;&gt;&lt;/span&gt;&lt;span class=&quot;badge plain hidden&quot; id=&quot;viewBadge&quot; role=&quot;status&quot;&gt;&lt;/span&gt;
+-    &lt;button class=&quot;btn command-trigger&quot; id=&quot;commandOpen&quot; aria-label=&quot;Jump to a page or action&quot; aria-haspopup=&quot;dialog&quot;&gt;&lt;svg class=&quot;i&quot;&gt;&lt;use href=&quot;#i-terminal&quot;/&gt;&lt;/svg&gt;&lt;span&gt;Jump to…&lt;/span&gt;&lt;kbd&gt;⌘ K / Ctrl K&lt;/kbd&gt;&lt;/button&gt;
++    &lt;button class=&quot;btn command-trigger&quot; id=&quot;commandOpen&quot; aria-label=&quot;Jump to a page or action&quot; aria-haspopup=&quot;dialog&quot;&gt;&lt;svg class=&quot;i&quot;&gt;&lt;use href=&quot;#i-terminal&quot;/&gt;&lt;/svg&gt;&lt;span&gt;Jump&lt;/span&gt;&lt;kbd&gt;⌘K&lt;/kbd&gt;&lt;/button&gt;
+     &lt;button class=&quot;btn ghost icon&quot; data-act=&quot;customize&quot; title=&quot;Customize the dashboard&quot; aria-label=&quot;Customize the dashboard&quot;&gt;&lt;svg class=&quot;i&quot;&gt;&lt;use href=&quot;#i-sliders&quot;/&gt;&lt;/svg&gt;&lt;/button&gt;
+-    &lt;a href=&quot;#settings&quot; class=&quot;btn ghost icon hidden&quot; data-update-pill title=&quot;Update available&quot; aria-label=&quot;Update available&quot; style=&quot;color:var(--accent)&quot;&gt;&lt;svg class=&quot;i&quot;&gt;&lt;use href=&quot;#i-sparkle&quot;/&gt;&lt;/svg&gt;&lt;span class=&quot;sr&quot;&gt;&lt;/span&gt;&lt;/a&gt;
++    &lt;a href=&quot;#settings&quot; class=&quot;btn ghost icon hidden&quot; data-update-pill title=&quot;Update available&quot; aria-label=&quot;Update available&quot; style=&quot;color:var(--accent)&quot;&gt;&lt;svg class=&quot;i&quot;&gt;&lt;use href=&quot;#i-up&quot;/&gt;&lt;/svg&gt;&lt;span class=&quot;sr&quot;&gt;&lt;/span&gt;&lt;/a&gt;
+     &lt;div class=&quot;row solo-only&quot;&gt;&lt;button class=&quot;btn ghost sm&quot; data-act=&quot;theme&quot; data-dl=&quot;colourMode&quot; title=&quot;Colour mode: system, light or dark&quot;&gt;&lt;svg class=&quot;i&quot;&gt;&lt;use href=&quot;#i-auto&quot; data-themeicon/&gt;&lt;/svg&gt;&lt;span data-themelabel&gt;Auto&lt;/span&gt;&lt;/button&gt;&lt;button class=&quot;btn ghost sm&quot; data-act=&quot;logout&quot;&gt;&lt;svg class=&quot;i&quot;&gt;&lt;use href=&quot;#i-logout&quot;/&gt;&lt;/svg&gt;&lt;span data-dl-text=&quot;logout&quot;&gt;Log out&lt;/span&gt;&lt;/button&gt;&lt;/div&gt;
+   &lt;/header&gt;
+ 
+@@ -1489,7 +1776,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
+     &lt;/section&gt;
+ 
+     <section data-view="network" class="hidden">
+-      <div class="page-head"><div><h1>Network</h1><div class="sub">Diagnostics from the selected phone.</div></div></div>
++      <div class="page-head"><div><h1>Network</h1><div class="sub">Diagnostics from the selected phone</div></div></div>
+       <div class="card pad"><h2>This phone's network</h2><div id="netPhone"></div><div id="netTraffic"></div></div>
+       <div class="card pad" style="margin-top:16px">
+         <div class="job-head"><h2 class="grow">Devices on this network</h2><button class="btn primary sm" data-act="netDiscover" id="netDiscover">Discover</button><button class="btn sm" data-act="netDiscoveryCancel" id="netDiscoveryCancel" disabled>Cancel</button></div>
+@@ -1501,7 +1788,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
+     &lt;/section&gt;
+ 
+     <section data-view="modules" class="hidden">
+-      <div class="page-head"><div><h1>Modules</h1><div class="sub">Your server, built around you. Enable services and install apps as you need them.</div></div></div>
++      <div class="page-head"><div><h1>Modules</h1><div class="sub">Enable built-in services and install self-hosted apps</div></div></div>
+       <div id="jobBox"></div>
+       <div class="mod-tools">
+         <input id="modSearch" type="search" data-input="modSearch" style="max-width:18rem">
+@@ -1526,7 +1813,7 @@ html[data-skin^="el-capitane"] * { scrollbar-width: thin; scrollbar-color: color
+     &lt;/section&gt;
+ 
+     <section data-view="settings" class="hidden">
+-      <div class="page-head"><div><h1>Settings</h1><div class="sub">Connection preferences, startup and dashboard access.</div></div></div>
++      <div class="page-head"><div><h1>Settings</h1><div class="sub">Connection preferences, startup and dashboard access</div></div></div>
+       <form class="card pad ipcam-stack" id="settingsForm">
+         <label class="check"><input id="settingsAutostart" type="checkbox" style="width:auto"> Start server when the phone boots</label>
+         <div class="hint">IPCam access must be enabled on the phone after each restart.</div>
+@@ -3393,8 +3680,8 @@ addEventListener('scroll', closeMenu, true);
+ // tests/dashboard-prefs.test.cjs can run it on its own. Rendering is in "Appearance" below.
+ const PREFS_V = 1, PREFS_MAX_BYTES = 256 * 1024;
+ const SKINS = [
+-  {id: 'homedroid-dark', name: 'Homedroid Dark', dark: true, bg: '#101114', surface: '#18191e', text: '#f0f1f5', accent: '#a6a2ff'},
+-  {id: 'homedroid-light', name: 'Homedroid Light', dark: false, bg: '#f6f7f9', surface: '#ffffff', text: '#15171c', accent: '#4f46e5'},
++  {id: 'homedroid-dark', name: 'Homedroid Dark', dark: true, bg: '#141415', surface: '#19191b', text: '#ededed', accent: '#2dd4bf'},
++  {id: 'homedroid-light', name: 'Homedroid Light', dark: false, bg: '#fafafa', surface: '#ffffff', text: '#171717', accent: '#0f766e'},
+   {id: 'oled', name: 'OLED Black', dark: true, bg: '#000000', surface: '#0b0b0d', text: '#e8e9ee', accent: '#8cb4ff'},
+   {id: 'midnight', name: 'Midnight Blue', dark: true, bg: '#0a0f1f', surface: '#111a33', text: '#e9eeff', accent: '#7fa6ff'},
+   {id: 'forest', name: 'Forest', dark: true, bg: '#0d1411', surface: '#141f1a', text: '#e8f2ec', accent: '#6fdc9a'},
+diff --git a/site/index.html b/site/index.html
+index 7c5dbb8..0874378 100644
+--- a/site/index.html
++++ b/site/index.html
+@@ -10,7 +10,7 @@
+ &lt;link rel=&quot;alternate&quot; hreflang=&quot;pt-BR&quot; href=&quot;https://homedroid.seltiv.com/pt-br/&quot;&gt;
+ &lt;link rel=&quot;alternate&quot; hreflang=&quot;ru&quot; href=&quot;https://homedroid.seltiv.com/ru/&quot;&gt;
+ &lt;link rel=&quot;alternate&quot; hreflang=&quot;x-default&quot; href=&quot;https://homedroid.seltiv.com/&quot;&gt;
+-&lt;meta name=&quot;theme-color&quot; content=&quot;#0a100f&quot;&gt;
++&lt;meta name=&quot;theme-color&quot; content=&quot;#141415&quot;&gt;
+ &lt;meta property=&quot;og:type&quot; content=&quot;website&quot;&gt;
+ &lt;meta property=&quot;og:site_name&quot; content=&quot;Homedroid&quot;&gt;
+ &lt;meta property=&quot;og:title&quot; content=&quot;Homedroid: turn an old Android phone into a home server, no root&quot;&gt;
+diff --git a/site/styles.css b/site/styles.css
+index 72b60d4..f236a70 100644
+--- a/site/styles.css
++++ b/site/styles.css
+@@ -378,3 +378,134 @@ table{min-width:560px}
+ @media(max-width:1050px) and (min-width:721px){.app-strip .wrap{justify-content:center}.app-strip span{width:100%;text-align:center}.app-logos{flex:1 1 100%;justify-content:center;gap:18px 30px}}
+ /* On phones the nav links wrap under the brand, leaving the top-right of the header empty: the language switcher sits there. */
+ @media(max-width:720px){.nav{position:relative}.nav nav{position:static}.nav nav .nav-language{position:absolute;top:8px;right:0;z-index:31}}
++
++
++/* ==========================================================================
++   Unslop Pass Layer (credit: unslop by Damir Sokolovsky / @heydamir, CC BY 4.0)
++   Direction: Matte graphite console world, flat straight-on product framing,
++   no radial green fog, no tilted 3D gimmicks, no pill badge above hero H1.
++   ========================================================================== */
++:root {
++  color-scheme: dark;
++  --bg: #141415;
++  --surface: #19191b;
++  --surface-raised: #232325;
++  --line: rgba(237, 237, 237, 0.08);
++  --line-strong: rgba(237, 237, 237, 0.16);
++  --text: #ededed;
++  --muted: #a1a1a6;
++  --muted-2: #85858b;
++  --green: #2dd4bf;
++  --cyan: #a1a1a6;
++}
++body { background: var(--bg); color: var(--text); }
++.header {
++  background: rgba(20, 20, 21, 0.92);
++  border-bottom: 1px solid var(--line);
++}
++.nav { min-height: 64px; }
++.brand { font-size: 18px; font-weight: 500; letter-spacing: 0; }
++.nav nav { gap: 24px; }
++.nav nav a { font-size: 14px; color: var(--muted); }
++.nav nav a:hover { color: var(--text); }
++.nav nav .nav-download { color: var(--text); border-left: 1px solid var(--line); padding-left: 24px; }
++
++h1, h2, h3 { font-weight: 500; letter-spacing: -0.02em; }
++.hero h1 { font-size: clamp(40px, 4.6vw, 64px); letter-spacing: -0.03em; line-height: 1.05; font-weight: 500; }
++h2 { font-size: clamp(28px, 3.2vw, 44px); line-height: 1.12; }
++h3 { font-size: 20px; letter-spacing: 0; line-height: 1.25; }
++.eyebrow {
++  font: 400 12px/1.4 ui-monospace, &quot;JetBrains Mono&quot;, monospace;
++  letter-spacing: 0.01em;
++  text-transform: none;
++  color: var(--muted-2);
++  margin-bottom: 16px;
++}
++
++/* Remove pill badge above headline -&gt; quiet inline release link with signature live dot */
++.release-pill {
++  border: 0;
++  background: transparent;
++  border-radius: 0;
++  padding: 0;
++  margin-bottom: 20px;
++  font-family: ui-monospace, &quot;JetBrains Mono&quot;, monospace;
++  font-size: 12px;
++  color: var(--muted);
++  gap: 8px;
++}
++.release-pill:hover { color: var(--text); }
++.status-dot { width: 6px; height: 6px; background: var(--green); }
++
++/* Quiet chrome buttons: off-white primary on dark, hairline secondary */
++.button {
++  min-height: 44px;
++  padding: 0 20px;
++  border-radius: 8px;
++  border: 1px solid var(--line-strong);
++  background: var(--surface-raised);
++  color: var(--text);
++  font-size: 14px;
++  font-weight: 500;
++  transition: background-color 140ms cubic-bezier(0.22, 1, 0.36, 1), border-color 140ms cubic-bezier(0.22, 1, 0.36, 1), transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
++}
++.button:hover { background: #2c2c2f; }
++.button:active { transform: scale(0.98); }
++.button.primary {
++  background: #ededed;
++  color: #141415;
++  border-color: #ededed;
++  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
++}
++.button.primary:hover { background: #ffffff; border-color: #ffffff; }
++
++/* Remove radial green glow &amp; 3D tilted device gimmicks -&gt; straight-on grounded frames */
++.hero { padding-block: 80px 96px; gap: 40px; min-height: 640px; }
++.hero-visual { margin: 0; padding: 0 0 48px; }
++.hero-visual:before { display: none; }
++.browser-frame {
++  border: 1px solid var(--line-strong);
++  border-radius: 12px;
++  background: var(--surface);
++  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
++  transform: none;
++}
++.browser-bar {
++  height: 32px;
++  background: #0f0f10;
++  border-bottom: 1px solid var(--line);
++  color: var(--muted-2);
++}
++.phone-frame {
++  right: 16px;
++  bottom: 0;
++  background: #0f0f10;
++  padding: 4px;
++  border: 1px solid var(--line-strong);
++  border-radius: 20px;
++  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
++  transform: none;
++}
++.phone-frame img { border-radius: 16px; }
++.visual-note { color: var(--muted-2); bottom: 12px; left: 0; }
++
++/* Flat hairline cards instead of green gradient feature tiles */
++.app-strip { background: #0f0f10; border-block: 1px solid var(--line); }
++.feature-grid { border: 1px solid var(--line); border-radius: 12px; }
++.feature {
++  padding: 24px;
++  background: var(--surface);
++  border-right: 1px solid var(--line);
++  border-bottom: 1px solid var(--line);
++}
++.feature .eyebrow { color: var(--muted-2); margin-bottom: 24px; }
++.feature-meta { color: var(--muted-2); font-family: ui-monospace, &quot;JetBrains Mono&quot;, monospace; }
++.community-card {
++  background: var(--surface);
++  border: 1px solid var(--line);
++  border-radius: 12px;
++}
++.community-card:hover {
++  border-color: var(--line-strong);
++  background: var(--surface-raised);
++}
+-- 
+2.39.5
+
